@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Santiago | Willian &amp; Bia — Roteiro de Viagem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>
+  :root{
+    --navy:#1B2A41;
+    --navy-deep:#101a29;
+    --glacier:#8FB4C9;
+    --glacier-light:#C7DCE6;
+    --snow:#F7F9FB;
+    --terracotta:#C1694F;
+    --terracotta-dark:#9C4E39;
+    --stone:#DCD3C4;
+    --gold:#C9A96E;
+    --burgundy:#7B2D3E;
+    --ink:#141B24;
+    --slate:#5C6773;
+    --font-display:'Playfair Display', serif;
+    --font-body:'Cormorant Garamond', serif;
+    --font-label:'Montserrat', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:var(--font-body);
+    background:var(--navy-deep);
+    color:var(--ink);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;}
+  .eyebrow{
+    font-family:var(--font-label);
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    font-size:0.72rem;
+    font-weight:600;
+  }
+
+  /* ===== NAV ===== */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:1000;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0.9rem 1.5rem;
+    background:linear-gradient(180deg, rgba(16,26,41,0.85) 0%, rgba(16,26,41,0) 100%);
+    pointer-events:none;
+  }
+  .nav > *{pointer-events:auto;}
+  .nav-brand{display:flex;align-items:center;gap:0.6rem;}
+  .nav-brand img{height:28px;width:auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.4));}
+  .nav-brand span{
+    font-family:var(--font-label);color:var(--snow);font-size:0.7rem;
+    letter-spacing:0.15em;text-transform:uppercase;opacity:0.85;display:none;
+  }
+  .nav-links{display:flex;gap:0.4rem;align-items:center;}
+  .nav-link{
+    font-family:var(--font-label);font-size:0.72rem;letter-spacing:0.1em;
+    text-transform:uppercase;color:rgba(247,249,251,0.65);
+    padding:0.5rem 0.85rem;border-radius:999px;transition:all .3s ease;
+    white-space:nowrap;
+  }
+  .nav-link.active{color:var(--navy-deep);background:var(--snow);}
+  .nav-link:hover:not(.active){color:var(--snow);}
+  .nav-arrows{display:flex;gap:0.5rem;}
+  .nav-arrow{
+    width:38px;height:38px;border-radius:50%;
+    background:rgba(247,249,251,0.12);color:var(--snow);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.1rem;transition:background .3s ease;
+    border:1px solid rgba(247,249,251,0.25);
+  }
+  .nav-arrow:hover{background:rgba(247,249,251,0.28);}
+  .nav-center-mobile{
+    display:none;
+    font-family:var(--font-label);color:var(--snow);
+    font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;
+  }
+
+  /* ===== SLIDES ===== */
+  .slides{height:100vh;width:100vw;position:relative;}
+  .slide{
+    position:absolute;inset:0;
+    overflow-y:auto;overflow-x:hidden;
+    opacity:0;visibility:hidden;
+    transform:translateX(40px);
+    transition:opacity .55s ease, transform .55s ease;
+    background:var(--snow);
+  }
+  .slide.active{opacity:1;visibility:visible;transform:translateX(0);z-index:5;}
+
+  /* ===== COVER ===== */
+  .cover{
+    height:100vh;width:100%;position:relative;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    background:var(--navy-deep);
+  }
+  .cover-bg{
+    position:absolute;inset:0;background-size:cover;background-position:center;
+  }
+  .cover-overlay{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(16,26,41,0.55) 0%, rgba(16,26,41,0.35) 40%, rgba(16,26,41,0.9) 100%);
+  }
+  .cover-content{position:relative;z-index:2;color:var(--snow);padding:2rem;max-width:760px;}
+  .cover-eyebrow{color:var(--glacier-light);margin-bottom:1.2rem;}
+  .cover-title{
+    font-family:var(--font-display);font-weight:700;
+    font-size:clamp(2.6rem,7vw,5rem);line-height:1.05;letter-spacing:-0.01em;
+  }
+  .cover-subtitle{
+    font-family:var(--font-body);font-style:italic;font-weight:400;
+    font-size:clamp(1.1rem,2.2vw,1.5rem);color:var(--glacier-light);
+    margin-top:1.1rem;
+  }
+  .cover-divider{width:60px;height:1px;background:var(--gold);margin:1.8rem auto;}
+  .cover-meta{
+    font-family:var(--font-label);font-size:0.8rem;letter-spacing:0.08em;
+    color:rgba(247,249,251,0.85);display:flex;flex-direction:column;gap:0.5rem;
+  }
+  .cover-meta strong{color:var(--gold);font-weight:600;}
+  .cover-scroll{
+    position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+    color:rgba(247,249,251,0.7);font-family:var(--font-label);
+    font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;z-index:2;
+  }
+
+  /* ===== HERO DESTINO ===== */
+  .hero{
+    height:64vh;min-height:420px;position:relative;
+    display:flex;align-items:flex-end;justify-content:center;
+    background-size:cover;background-position:center;
+    text-align:center;
+  }
+  .hero::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(16,26,41,0.25) 0%, rgba(16,26,41,0.35) 55%, rgba(16,26,41,0.92) 100%);
+  }
+  .hero-content{position:relative;z-index:2;color:var(--snow);padding:2.5rem 1.5rem 2.2rem;width:100%;max-width:820px;}
+  .hero-number{font-family:var(--font-label);color:var(--gold);font-size:0.75rem;letter-spacing:0.3em;margin-bottom:0.6rem;}
+  .hero-city{font-family:var(--font-display);font-weight:700;font-size:clamp(2.4rem,6vw,4.2rem);letter-spacing:-0.01em;}
+  .hero-dates{
+    display:flex;align-items:center;justify-content:center;gap:0.7rem;
+    font-family:var(--font-label);font-size:0.85rem;letter-spacing:0.06em;
+    color:var(--glacier-light);margin-top:0.9rem;flex-wrap:wrap;
+  }
+  .hero-dates .sep{opacity:0.5;}
+  .hero-nights{
+    font-family:var(--font-label);font-size:0.7rem;letter-spacing:0.15em;
+    text-transform:uppercase;color:var(--gold);margin-top:0.5rem;
+  }
+  .hero-tagline{
+    font-family:var(--font-body);font-style:italic;font-size:clamp(1.05rem,2vw,1.35rem);
+    color:rgba(247,249,251,0.92);margin-top:1rem;max-width:560px;margin-left:auto;margin-right:auto;
+  }
+
+  /* ===== SECTION SHELL ===== */
+  .section{padding:3.2rem 1.5rem;max-width:1080px;margin:0 auto;}
+  .section-label{
+    font-family:var(--font-label);font-size:0.72rem;letter-spacing:0.2em;
+    text-transform:uppercase;color:var(--terracotta-dark);margin-bottom:0.8rem;
+    display:flex;align-items:center;gap:0.6rem;
+  }
+  .section-label::after{content:'';flex:1;height:1px;background:var(--stone);}
+  .section-title{font-family:var(--font-display);font-weight:600;font-size:clamp(1.5rem,3vw,2.1rem);color:var(--navy);margin-bottom:1.2rem;}
+  .lede{font-size:1.2rem;line-height:1.65;color:var(--slate);max-width:760px;}
+
+  /* mini guide cards */
+  .cards-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem;margin-top:1.8rem;}
+  .card{
+    background:#fff;border:1px solid var(--stone);border-radius:4px;
+    padding:1.5rem 1.5rem 1.6rem;
+  }
+  .card h3{
+    font-family:var(--font-label);font-size:0.72rem;letter-spacing:0.12em;
+    text-transform:uppercase;color:var(--terracotta-dark);margin-bottom:0.7rem;
+  }
+  .card p{font-size:1.08rem;line-height:1.55;color:var(--ink);}
+  .card a{color:var(--navy);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px;}
+
+  /* hospedagem */
+  .stay-card{
+    margin-top:1.8rem;background:var(--navy);color:var(--snow);
+    border-radius:4px;padding:2rem;display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem;
+  }
+  .stay-name{font-family:var(--font-display);font-size:1.5rem;font-weight:600;}
+  .stay-location{font-family:var(--font-label);font-size:0.72rem;letter-spacing:0.1em;color:var(--glacier-light);margin:0.4rem 0 0.9rem;text-transform:uppercase;}
+  .stay-desc{font-size:1.05rem;line-height:1.55;color:rgba(247,249,251,0.88);}
+  .stay-desc a{color:var(--gold);}
+  .stay-dates{border-left:1px solid rgba(247,249,251,0.25);padding-left:1.5rem;display:flex;flex-direction:column;justify-content:center;gap:0.9rem;}
+  .stay-dates div span{display:block;font-family:var(--font-label);font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--glacier-light);}
+  .stay-dates div strong{font-family:var(--font-display);font-size:1.05rem;font-weight:600;}
+  .stay-duration{color:var(--gold) !important;font-size:1.2rem !important;}
+
+  /* map */
+  .map-wrap{margin-top:1.8rem;position:relative;border-radius:4px;overflow:hidden;border:1px solid var(--stone);}
+  #map{height:420px;width:100%;}
+  .map-legend{
+    position:absolute;bottom:12px;right:12px;z-index:500;
+    background:rgba(20,27,36,0.92);color:var(--snow);border-radius:4px;
+    padding:0.65rem 0.9rem;font-family:var(--font-label);font-size:0.68rem;
+    display:flex;flex-direction:column;gap:0.4rem;
+  }
+  .map-legend .item{display:flex;align-items:center;gap:0.5rem;}
+  .map-legend .dot{width:10px;height:10px;border-radius:50%;border:1px solid #fff;}
+  .leaflet-popup-content-wrapper{background:var(--ink);color:var(--snow);border-radius:4px;border:1px solid var(--gold);}
+  .leaflet-popup-tip{background:var(--ink);}
+  .popup-type{font-family:var(--font-label);font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:2px;}
+  .popup-name{font-family:var(--font-body);font-size:1rem;}
+
+  /* accordion */
+  .accordion{margin-top:1.8rem;display:flex;flex-direction:column;gap:0.8rem;}
+  .day{border:1px solid var(--stone);border-radius:4px;overflow:hidden;background:#fff;}
+  .day-head{
+    width:100%;display:flex;align-items:center;justify-content:space-between;
+    padding:1.1rem 1.4rem;text-align:left;
+  }
+  .day-head-left{display:flex;align-items:baseline;gap:1rem;}
+  .day-num{font-family:var(--font-display);font-size:1.4rem;color:var(--terracotta);font-weight:600;}
+  .day-title{font-family:var(--font-label);font-size:0.82rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--navy);font-weight:600;}
+  .day-sub{display:block;font-family:var(--font-body);font-style:italic;font-size:0.95rem;color:var(--slate);margin-top:0.15rem;}
+  .day-chevron{font-size:1.1rem;color:var(--terracotta);transition:transform .3s ease;flex-shrink:0;}
+  .day.open .day-chevron{transform:rotate(180deg);}
+  .day-body{max-height:0;overflow:hidden;transition:max-height .45s ease;}
+  .day-body-inner{padding:0 1.4rem 1.6rem;display:flex;flex-direction:column;gap:1.1rem;}
+  .period{}
+  .period-label{font-family:var(--font-label);font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold-dark,#9A7440);margin-bottom:0.3rem;}
+  .period p{font-size:1.08rem;line-height:1.55;color:var(--ink);}
+  .period a{color:var(--navy);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px;}
+  .tip{background:var(--snow);border-left:3px solid var(--terracotta);padding:0.8rem 1rem;font-style:italic;font-size:1rem;color:var(--slate);}
+
+  /* gallery */
+  .gallery-grid{margin-top:1.8rem;display:grid;grid-template-columns:repeat(3,1fr);gap:0.7rem;}
+  .gallery-item{position:relative;aspect-ratio:4/5;border-radius:3px;overflow:hidden;}
+  .gallery-item img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;}
+  .gallery-item:hover img{transform:scale(1.06);}
+  .gallery-cap{
+    position:absolute;left:0;right:0;bottom:0;padding:0.9rem 0.8rem 0.7rem;
+    background:linear-gradient(0deg, rgba(16,26,41,0.85), rgba(16,26,41,0));
+    color:var(--snow);font-family:var(--font-label);font-size:0.68rem;letter-spacing:0.06em;
+    opacity:0;transition:opacity .35s ease;
+  }
+  .gallery-item:hover .gallery-cap{opacity:1;}
+
+  .closing-phrase{
+    font-family:var(--font-body);font-style:italic;font-size:clamp(1.1rem,2vw,1.3rem);
+    color:var(--slate);text-align:center;max-width:640px;margin:2.5rem auto 0;line-height:1.6;
+  }
+
+  /* ===== ENCERRAMENTO ===== */
+  .closing{
+    height:100vh;position:relative;display:flex;align-items:center;justify-content:center;
+    background-size:cover;background-position:center;text-align:center;
+  }
+  .closing::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg, rgba(16,26,41,0.55), rgba(16,26,41,0.85));}
+  .closing-content{position:relative;z-index:2;color:var(--snow);padding:2rem 1.5rem;max-width:640px;}
+  .closing-quote{font-family:var(--font-display);font-style:italic;font-weight:500;font-size:clamp(1.4rem,3.2vw,2rem);line-height:1.4;}
+  .closing-checklist{
+    margin-top:2.2rem;text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:0.6rem 1.5rem;
+  }
+  .closing-checklist div{
+    font-family:var(--font-label);font-size:0.82rem;letter-spacing:0.02em;
+    color:rgba(247,249,251,0.9);display:flex;gap:0.6rem;align-items:flex-start;
+  }
+  .closing-checklist div::before{content:'—';color:var(--gold);flex-shrink:0;}
+  .closing-logo{margin-top:2.6rem;}
+  .closing-logo img{height:64px;width:auto;margin:0 auto 1rem;filter:brightness(0) invert(1);}
+  .closing-thanks{font-family:var(--font-body);font-style:italic;font-size:1.15rem;color:rgba(247,249,251,0.92);}
+  .closing-tagline{font-family:var(--font-label);font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-top:0.5rem;}
+
+  /* ===== SWIPE HINT / SCROLLBAR ===== */
+  .slide::-webkit-scrollbar{width:5px;}
+  .slide::-webkit-scrollbar-thumb{background:var(--stone);border-radius:10px;}
+
+  /* ===== MOBILE ===== */
+  @media (max-width:760px){
+    .nav{padding:0.7rem 1rem;}
+    .nav-links{display:none;}
+    .nav-center-mobile{display:block;}
+    .nav-arrow{width:42px;height:42px;}
+    .nav-brand span{display:none;}
+
+    .hero{height:52vh;min-height:320px;}
+    .hero-dates{flex-direction:column;gap:0.25rem;}
+    .hero-dates .sep{display:none;}
+
+    .section{padding:2.4rem 1.25rem;}
+    .cards-grid{grid-template-columns:1fr;}
+    .stay-card{grid-template-columns:1fr;}
+    .stay-dates{border-left:none;border-top:1px solid rgba(247,249,251,0.25);padding-left:0;padding-top:1rem;}
+    #map{height:260px;}
+    .gallery-grid{grid-template-columns:1fr;}
+    .gallery-item{aspect-ratio:16/9;}
+    .gallery-cap{opacity:1;}
+    .closing-checklist{grid-template-columns:1fr;}
+    .day-sub{display:block;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <img src="https://i.postimg.cc/Hs8q8Jpy/horizontal.png" alt="Mundus Consultoria em Turismo">
+    <span>Mundus Consultoria em Turismo</span>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <button class="nav-link" data-slide="0">Capa</button>
+    <button class="nav-link" data-slide="1">Santiago</button>
+    <button class="nav-link" data-slide="2">Encerramento</button>
+  </div>
+  <div class="nav-center-mobile" id="navCenterMobile">Capa</div>
+  <div class="nav-arrows">
+    <button class="nav-arrow" id="prevBtn" aria-label="Slide anterior">&#8592;</button>
+    <button class="nav-arrow" id="nextBtn" aria-label="Próximo slide">&#8594;</button>
+  </div>
+</nav>
+
+<div class="slides" id="slides">
+
+  <!-- SLIDE 0 — CAPA -->
+  <section class="slide active" data-index="0">
+    <div class="cover">
+      <div class="cover-bg" style="background-image:url('https://source.unsplash.com/1600x2000/?santiago,chile,andes,sunset');"></div>
+      <div class="cover-overlay"></div>
+      <div class="cover-content">
+        <div class="eyebrow cover-eyebrow">Roteiro de Viagem</div>
+        <h1 class="cover-title">Santiago</h1>
+        <p class="cover-subtitle">Entre a cidade e a cordilheira, a primeira neve da família</p>
+        <div class="cover-divider"></div>
+        <div class="cover-meta">
+          <div><strong>Viajantes</strong> — Willian Olivato, Bia e bebê</div>
+          <div><strong>Datas</strong> — 11 a 14 de julho</div>
+          <div><strong>Rota</strong> — Santiago do Chile</div>
+        </div>
+      </div>
+      <div class="cover-scroll">Deslize ou toque para navegar →</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 1 — SANTIAGO -->
+  <section class="slide" data-index="1">
+    <div class="hero" style="background-image:url('https://source.unsplash.com/1600x1200/?plaza-de-armas,santiago,chile');">
+      <div class="hero-content">
+        <div class="hero-number">01 · DESTINO</div>
+        <h2 class="hero-city">Santiago</h2>
+        <div class="hero-dates">
+          <span>11 de julho</span><span class="sep">—</span><span>14 de julho</span>
+        </div>
+        <div class="hero-nights">3 noites</div>
+        <p class="hero-tagline">Entre a modernidade dos Andes e o silêncio branco da neve, Santiago revela duas viagens em uma só.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Mini Guia</div>
+      <p class="lede">Cercada pela Cordilheira dos Andes, Santiago combina o ritmo urbano de uma capital latino-americana com a proximidade rara de montanhas nevadas e vales vinícolas centenários, tudo a menos de uma hora do centro. Para uma família que busca descobrir a cidade em poucos dias, viver a experiência da neve pela primeira vez com um bebê e ainda conhecer as vinícolas do Valle del Maipo, Santiago oferece o equilíbrio ideal entre conforto, segurança e paisagens que ficam na memória.</p>
+
+      <div class="cards-grid">
+        <div class="card">
+          <h3>Destaques culturais</h3>
+          <p>Palacio de La Moneda, sede do governo chileno e marco arquitetônico do centro histórico. Plaza de Armas, coração fundacional da cidade, cercada por catedral e edifícios coloniais. O Valle del Maipo, a menos de uma hora do centro, reúne vinícolas centenárias como a Concha y Toro, em Pirque.</p>
+        </div>
+        <div class="card">
+          <h3>Bairros</h3>
+          <p>Providencia, moderno e arborizado, com boa infraestrutura para famílias. Lastarria, bairro boêmio de ruas de paralelepípedo, galerias de arte e cafés. Bellavista, colorido e cultural, aos pés do Cerro San Cristóbal, onde vive a Casa Museo La Chascona, de Pablo Neruda (<a href="https://fundacionneruda.org" target="_blank" rel="noopener">fundacionneruda.org</a>).</p>
+        </div>
+        <div class="card">
+          <h3>Gastronomia</h3>
+          <p>Mercado Central, referência em frutos do mar chilenos, com o tradicional Donde Augusto (<a href="https://www.mercadocentral.cl" target="_blank" rel="noopener">mercadocentral.cl</a>). Em Lastarria, Bocanáriz reúne uma das melhores cartas de vinhos chilenos da cidade (<a href="https://bocanariz.cl" target="_blank" rel="noopener">bocanariz.cl</a>). Bar Liguria, clássico santiaguino desde 1990, com pratos tradicionais e sanduíches icônicos (<a href="https://www.liguria.cl" target="_blank" rel="noopener">liguria.cl</a>).</p>
+        </div>
+        <div class="card">
+          <h3>Informações práticas</h3>
+          <p>Julho é inverno no Hemisfério Sul, com temperaturas amenas na cidade e frio intenso na montanha. Recomenda-se roupas em camadas e calçados fechados. O bebê de 2 anos pede planejamento de horários de sono e refeições, especialmente no dia da neve.</p>
+        </div>
+      </div>
+
+      <div class="stay-card">
+        <div>
+          <div class="stay-name">NH Collection Plaza Santiago</div>
+          <div class="stay-location">Providencia / Las Condes · nh-collection.com</div>
+          <p class="stay-desc">Localizado no coração financeiro de Santiago, a poucos passos do Costanera Center, com fácil acesso aos principais pontos turísticos e restaurantes. Ambiente sofisticado, quartos amplos e equipe preparada para receber famílias com crianças pequenas. Mais informações em <a href="https://www.nh-collection.com/en/hotel/nh-collection-plaza-santiago" target="_blank" rel="noopener">nh-collection.com/en/hotel/nh-collection-plaza-santiago</a>.</p>
+        </div>
+        <div class="stay-dates">
+          <div><span>Check-in</span><strong>11 jul · 15h</strong></div>
+          <div><span>Check-out</span><strong>14 jul · 12h</strong></div>
+          <div><span>Duração</span><strong class="stay-duration">3 noites</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Mapa do Roteiro</div>
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="map-legend">
+          <div class="item"><span class="dot" style="background:#7B2D3E;"></span> Ponto do roteiro</div>
+          <div class="item"><span class="dot" style="background:#C9A96E;"></span> Hospedagem</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Roteiro Dia a Dia</div>
+
+      <div class="accordion" id="accordion">
+        <div class="day open">
+          <button class="day-head">
+            <div class="day-head-left">
+              <span class="day-num">01</span>
+              <div><span class="day-title">Chegada e primeiro contato com Santiago</span><span class="day-sub">11 de julho</span></div>
+            </div>
+            <span class="day-chevron">⌄</span>
+          </button>
+          <div class="day-body">
+            <div class="day-body-inner">
+              <div class="period"><div class="period-label">Manhã</div><p>Chegada ao Aeroporto Internacional Arturo Merino Benítez. Transfer privativo direto até o hotel em Providencia, com tempo de descanso para a família se ambientar após o voo.</p></div>
+              <div class="period"><div class="period-label">Tarde</div><p>Passeio leve pelo entorno do hotel, com uma caminhada por Providencia para os primeiros registros fotográficos e adaptação ao clima de inverno. Parada em um café local para reconhecer sabores chilenos com calma, sem pressa de roteiro.</p></div>
+              <div class="period"><div class="period-label">Noite</div><p>Jantar em restaurante próximo ao hotel, com opções tranquilas e adequadas para a família. Volta cedo para garantir uma boa noite de sono antes do dia na neve.</p></div>
+              <div class="tip">Levar o bebê agasalhado já na chegada, a diferença de temperatura em relação ao Brasil costuma surpreender nas primeiras horas.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="day">
+          <button class="day-head">
+            <div class="day-head-left">
+              <span class="day-num">02</span>
+              <div><span class="day-title">Neve em Farellones</span><span class="day-sub">12 de julho</span></div>
+            </div>
+            <span class="day-chevron">⌄</span>
+          </button>
+          <div class="day-body">
+            <div class="day-body-inner">
+              <div class="period"><div class="period-label">Manhã</div><p>Saída cedo em van privativa rumo a Farellones, vilarejo de montanha a cerca de 50 minutos de Santiago, com paisagens andinas se revelando a cada curva da subida. Chegada à neve com tempo livre para o primeiro contato da família com a paisagem branca.</p></div>
+              <div class="period"><div class="period-label">Tarde</div><p>Tempo dedicado à experiência na neve em ritmo de família, com espaço para brincar, fazer um boneco de neve e realizar o ensaio fotográfico que Bia tanto esperava. Farellones oferece área de neve mais acessível e segura para crianças pequenas, sem a necessidade de estrutura de esqui. Almoço em refúgio de montanha com vista para os Andes.</p></div>
+              <div class="period"><div class="period-label">Noite</div><p>Retorno a Santiago ao entardecer, com o hotel recebendo a família para uma noite de descanso após o dia intenso.</p></div>
+              <div class="tip">Levar protetor solar mesmo no frio, a reverberação da luz na neve é forte e costuma passar despercebida.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="day">
+          <button class="day-head">
+            <div class="day-head-left">
+              <span class="day-num">03</span>
+              <div><span class="day-title">City tour e vinícolas do Valle del Maipo</span><span class="day-sub">13 de julho</span></div>
+            </div>
+            <span class="day-chevron">⌄</span>
+          </button>
+          <div class="day-body">
+            <div class="day-body-inner">
+              <div class="period"><div class="period-label">Manhã</div><p>City tour pelos principais pontos de Santiago, passando por Plaza de Armas, Palacio de La Moneda e Catedral Metropolitana. Parada fotográfica nos principais marcos arquitetônicos do centro histórico. Visita à Casa Museo La Chascona, residência de Pablo Neruda no bairro Bellavista, com sua coleção de arte e objetos pessoais do poeta (<a href="https://fundacionneruda.org" target="_blank" rel="noopener">fundacionneruda.org</a>). Aberta de terça a domingo, das 10h às 18h, entrada por ordem de chegada.</p></div>
+              <div class="period"><div class="period-label">Tarde</div><p>Transfer até Pirque, no Valle del Maipo, a cerca de 45 minutos de Santiago, para visita à Viña Concha y Toro, um dos vinhedos mais tradicionais do Chile (<a href="https://www.conchaytoro.com" target="_blank" rel="noopener">conchaytoro.com</a>). Passeio pelos jardins históricos e pela antiga residência da família Concha y Toro, visita às adegas centenárias do Casillero del Diablo e vista panorâmica do vale a partir do mirador. Degustação de vinhos para os adultos ao final do passeio.</p></div>
+              <div class="period"><div class="period-label">Noite</div><p>Retorno a Santiago e jantar de despedida no Bocanáriz, em Lastarria, com pratos da cozinha chilena contemporânea harmonizados com vinhos nacionais (<a href="https://bocanariz.cl" target="_blank" rel="noopener">bocanariz.cl</a>). Como alternativa mais informal e tradicional, o Bar Liguria também é uma ótima opção para a última noite (<a href="https://www.liguria.cl" target="_blank" rel="noopener">liguria.cl</a>).</p></div>
+              <div class="tip">Reservar a visita à vinícola com pelo menos 48 horas de antecedência. A degustação de vinhos é restrita a maiores de 18 anos, mas o passeio pelos jardins e adegas é livre para toda a família.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Galeria</div>
+      <div class="gallery-grid">
+        <div class="gallery-item"><img src="https://source.unsplash.com/900x1100/?plaza-de-armas,santiago" alt="Plaza de Armas"><div class="gallery-cap">Plaza de Armas</div></div>
+        <div class="gallery-item"><img src="https://source.unsplash.com/900x1100/?la-chascona,neruda,house" alt="Casa Museo La Chascona"><div class="gallery-cap">Casa Museo La Chascona</div></div>
+        <div class="gallery-item"><img src="https://source.unsplash.com/900x1100/?mercado-central,santiago,seafood" alt="Mercado Central"><div class="gallery-cap">Mercado Central</div></div>
+        <div class="gallery-item"><img src="https://source.unsplash.com/900x1100/?maipo-valley,vineyard,chile" alt="Vinícola no Valle del Maipo"><div class="gallery-cap">Valle del Maipo</div></div>
+        <div class="gallery-item"><img src="https://source.unsplash.com/900x1100/?farellones,andes,snow" alt="Neve em Farellones"><div class="gallery-cap">Farellones</div></div>
+        <div class="gallery-item"><img src="https://source.unsplash.com/900x1100/?providencia,santiago,chile" alt="Providencia"><div class="gallery-cap">Providencia</div></div>
+      </div>
+
+      <p class="closing-phrase">Santiago se despede como começou, entre montanhas, sabores e a certeza de que a neve, finalmente, foi conhecida.</p>
+    </div>
+  </section>
+
+  <!-- SLIDE FINAL — ENCERRAMENTO -->
+  <section class="slide" data-index="2">
+    <div class="closing" style="background-image:url('https://source.unsplash.com/1600x2000/?andes,snow,mountains,dusk');">
+      <div class="closing-content">
+        <p class="closing-quote">Que essa viagem fique guardada não só em fotografias, mas na lembrança de terem visto, juntos, a primeira neve.</p>
+
+        <div class="closing-checklist">
+          <div>Passaportes e documentos do bebê</div>
+          <div>Roupas em camadas para o frio</div>
+          <div>Casaco impermeável e luvas</div>
+          <div>Protetor solar, mesmo na neve</div>
+          <div>Calçados fechados e confortáveis</div>
+          <div>Itens essenciais do bebê para o dia de neve</div>
+          <div>Câmera e baterias carregadas</div>
+          <div>Voucher de transfers e passeios</div>
+          <div>Reserva confirmada dos restaurantes</div>
+          <div>Adaptador de tomada, se necessário</div>
+        </div>
+
+        <div class="closing-logo">
+          <img src="https://i.postimg.cc/Hs8q8Jpy/horizontal.png" alt="Mundus Consultoria em Turismo">
+          <p class="closing-thanks">Foi um prazer preparar cada detalhe desta viagem para vocês.</p>
+          <div class="closing-tagline">Mundus Consultoria em Turismo</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const navCenterMobile = document.getElementById('navCenterMobile');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const slideNames = ['Capa','Santiago','Encerramento'];
+  let current = 0;
+  const total = slides.length;
+
+  function goTo(index){
+    if(index < 0) index = 0;
+    if(index > total-1) index = total-1;
+    slides[current].classList.remove('active');
+    current = index;
+    slides[current].classList.add('active');
+    navLinks.forEach(l => l.classList.toggle('active', parseInt(l.dataset.slide) === current));
+    navCenterMobile.textContent = slideNames[current];
+  }
+
+  navLinks.forEach(l => l.addEventListener('click', () => goTo(parseInt(l.dataset.slide))));
+  prevBtn.addEventListener('click', () => goTo(current-1));
+  nextBtn.addEventListener('click', () => goTo(current+1));
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'ArrowRight') goTo(current+1);
+    if(e.key === 'ArrowLeft') goTo(current-1);
+  });
+
+  // swipe
+  let touchStartX = 0, touchEndX = 0;
+  document.getElementById('slides').addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+  });
+  document.getElementById('slides').addEventListener('touchend', e => {
+    touchEndX = e.changedTouches[0].screenX;
+    const diff = touchStartX - touchEndX;
+    if(Math.abs(diff) > 50){
+      if(diff > 0) goTo(current+1);
+      else goTo(current-1);
+    }
+  });
+
+  goTo(0);
+
+  // accordion
+  document.querySelectorAll('.day-head').forEach(head => {
+    head.addEventListener('click', () => {
+      const day = head.parentElement;
+      const body = day.querySelector('.day-body');
+      const isOpen = day.classList.contains('open');
+      document.querySelectorAll('.day').forEach(d => {
+        d.classList.remove('open');
+        d.querySelector('.day-body').style.maxHeight = null;
+      });
+      if(!isOpen){
+        day.classList.add('open');
+        body.style.maxHeight = body.scrollHeight + 'px';
+      }
+    });
+  });
+  // open first day by default with correct height
+  window.addEventListener('load', () => {
+    const openDay = document.querySelector('.day.open .day-body');
+    if(openDay) openDay.style.maxHeight = openDay.scrollHeight + 'px';
+  });
+
+  // map
+  const map = L.map('map', {scrollWheelZoom:false}).setView([-33.4300, -70.6100], 11);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    subdomains: 'abcd', maxZoom: 19
+  }).addTo(map);
+
+  function poiIcon(){
+    return L.divIcon({className:'', html:'<div style="width:14px;height:14px;border-radius:50%;background:#7B2D3E;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);"></div>', iconSize:[14,14]});
+  }
+  function hotelIcon(){
+    return L.divIcon({className:'', html:'<div style="width:18px;height:18px;border-radius:50%;background:#C9A96E;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,0.5);"></div>', iconSize:[18,18]});
+  }
+  function popup(type,name){
+    return '<span class="popup-type">'+type+'</span><span class="popup-name">'+name+'</span>';
+  }
+
+  const points = [
+    {lat:-33.4149, lng:-70.6050, name:'NH Collection Plaza Santiago', type:'Hospedagem', hotel:true},
+    {lat:-33.4372, lng:-70.6506, name:'Plaza de Armas', type:'Ponto do roteiro'},
+    {lat:-33.4429, lng:-70.6537, name:'Palacio de La Moneda', type:'Ponto do roteiro'},
+    {lat:-33.4330, lng:-70.6497, name:'Mercado Central', type:'Ponto do roteiro'},
+    {lat:-33.4335, lng:-70.6335, name:'Casa Museo La Chascona', type:'Ponto do roteiro'},
+    {lat:-33.4237, lng:-70.6341, name:'Cerro San Cristóbal', type:'Ponto do roteiro'},
+    {lat:-33.4378, lng:-70.6394, name:'Barrio Lastarria', type:'Ponto do roteiro'},
+    {lat:-33.6499, lng:-70.5749, name:'Viña Concha y Toro · Pirque', type:'Ponto do roteiro'},
+    {lat:-33.3517, lng:-70.3097, name:'Farellones', type:'Ponto do roteiro'}
+  ];
+
+  points.forEach(p => {
+    const marker = L.marker([p.lat,p.lng], {icon: p.hotel ? hotelIcon() : poiIcon()}).addTo(map);
+    marker.bindPopup(popup(p.type, p.name));
+  });
+</script>
+
+</body>
+</html>
